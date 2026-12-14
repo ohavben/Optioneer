@@ -6,7 +6,7 @@ import React, {Component} from "react";
 //import LeftSideBar from "./components/LeftSideBar";
 //import RightSideBar from "./components/RightSideBar";
 //import MainContent from "./components/MainContent";
-import Calculation from "./Calculation";
+import Calculation from "./calculation";
 import {_option_type } from "../utils"
 
 type Props = {
