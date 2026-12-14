@@ -1,5 +1,4 @@
 import React from 'react';
-import logo from './logo.svg';
 import { Pricer } from './features/pricer/Pricer';
 import './css/App.css';
 
