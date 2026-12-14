@@ -34,12 +34,12 @@ onClick={() => dispatch(addValuationAsync({
           className={styles.button}
           onClick={() => dispatch(addValuationAsync({
             "request": {
-                "excerciseStyle": 2,
+                "excerciseStyle": 0,
                 "id":performance.now(),
                 "todaysDate":"1998-05-15",
                 "settlementDate": "1998-05-17",
                 "maturityDate": "1999-05-17",
-                "optionType":1,
+                "optionType":-1,
                 "underlying": 36,
                 "strike": 40,
                 "dividendYield": 0,
@@ -50,18 +50,18 @@ onClick={() => dispatch(addValuationAsync({
             "errors":{}
         })).then(d => console.log(d.payload))}
         >
-          Create Portfolio
+          Evaluate European
         </button>
         <button
           className={styles.asyncButton}
           onClick={() => dispatch(addValuationAsync({
             "request": {
-                "excerciseStyle": 2,
+                "excerciseStyle": 1,
                 "id":performance.now(),
                 "todaysDate":"1998-05-15",
                 "settlementDate": "1998-05-17",
                 "maturityDate": "1999-05-17",
-                "optionType":1,
+                "optionType":-1,
                 "underlying": 36,
                 "strike": 40,
                 "dividendYield": 0,
@@ -72,7 +72,7 @@ onClick={() => dispatch(addValuationAsync({
             "errors":{}
         })).then(d => console.log(d))}
         >
-          Add Option
+          Evaluate American
         </button>
         <button
           className={styles.button}
@@ -83,7 +83,7 @@ onClick={() => dispatch(addValuationAsync({
                 "todaysDate":"1998-05-15",
                 "settlementDate": "1998-05-17",
                 "maturityDate": "1999-05-17",
-                "optionType":1,
+                "optionType":-1,
                 "underlying": 36,
                 "strike": 40,
                 "dividendYield": 0,
@@ -94,7 +94,7 @@ onClick={() => dispatch(addValuationAsync({
             "errors":{}
         })).then(d => console.log(d))}
         >
-          Evaluate Option
+          Evaluate Bermudan
         </button>
       </div>
       {Object.values(option.valuations)
