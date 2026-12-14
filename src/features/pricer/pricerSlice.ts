@@ -1,6 +1,7 @@
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit'
 import { AppThunk, RootState } from '../../app/store'
 import workerManager , { newId, optionValuation  } from './workerManager'
+import { mainNumber } from './answer'
 import { Request } from './validation'
 
 export interface optionState {
@@ -31,6 +32,7 @@ export const addValuationAsync = createAsyncThunk(
   'pricer/addValuation',
   async (data: optionValuation) => {
     const response = await pricer.analyze(data);
+    if (mainNumber(response, 'NPV') === null) throw new Error('QuantLib returned no number for these inputs.');
     return response;
   }
 );

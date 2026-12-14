@@ -1,0 +1,136 @@
+.result {
+  display: grid;
+  grid-template-columns: minmax(0, 11fr) minmax(0, 12fr);
+  gap: 20px 32px;
+  align-items: start;
+}
+
+.head {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 4px 44px;
+}
+
+.head h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.price {
+  margin: 0;
+  font-size: 52px;
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.head dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 32px;
+  margin: 0 0 7px;
+}
+
+.head dt {
+  color: var(--ink-2);
+  font-size: 14px;
+}
+
+.head dd {
+  margin: 0;
+  font-size: 20px;
+}
+
+.inputs {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 14px;
+}
+
+.inputs time {
+  white-space: nowrap;
+}
+
+.refusal {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--bad);
+  border-radius: 4px;
+  color: var(--bad);
+}
+
+.methodsBox {
+  overflow-x: auto;
+}
+
+.methods {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.methods caption {
+  padding-bottom: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: left;
+}
+
+.methods th,
+.methods td {
+  padding: 5px 0 5px 10px;
+  border-bottom: 1px solid var(--line);
+  font-weight: normal;
+  text-align: right;
+}
+
+.methods thead th {
+  color: var(--ink-2);
+}
+
+.methods th:first-child {
+  padding-left: 0;
+  text-align: left;
+}
+
+@media (max-width: 1080px) {
+  .result {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 520px) {
+  .price {
+    font-size: 44px;
+  }
+
+  .head dl {
+    gap: 4px 24px;
+  }
+
+  .methods {
+    font-size: 13px;
+  }
+
+  .methods th,
+  .methods td {
+    padding-left: 6px;
+  }
+}
+
+@media (max-width: 360px) {
+  .methods {
+    font-size: 12px;
+    hyphens: auto;
+  }
+
+  .methods th,
+  .methods td {
+    padding-left: 4px;
+  }
+}

@@ -1,39 +1,32 @@
 import React from 'react';
+import { Answer, decimals, methods, Quantity, show } from './answer';
 import { optionValuation } from './workerManager';
-import styles from './Pricer.module.css';
+import styles from './Result.module.css';
 
-// What comes back from the module: for each quantity, one number per pricing method.
-type Quantity = 'NPV' | 'delta' | 'gamma' | 'theta';
-type Answer = { [quantity in Quantity]?: { [method: string]: number } };
+const quantities: [Quantity, string][] = [['NPV', 'Price'], ['delta', 'Delta'], ['gamma', 'Gamma'], ['theta', 'Theta']];
 
-const exerciseStyles = ['European', 'American', 'Bermudan'];
-const quantities: Quantity[] = ['NPV', 'delta', 'gamma', 'theta'];
-const percent = (x: number) => `${+(100 * x).toFixed(2)} %`;
-
-export function Valuation({ request, response }: optionValuation) {
-  const answer = response as Answer;
+// One row for each method that the module prices this option with.
+export function Valuation({ response }: optionValuation) {
+  const answer = response as Answer, rows = Object.keys(methods).filter(method => method in answer.NPV);
+  const column = (quantity: Quantity) => rows.map(method => answer[quantity][method]);
+  const places = { NPV: decimals(column('NPV'), 7), delta: 4, gamma: decimals(column('gamma'), 4), theta: decimals(column('theta'), 4) };
   return (
-    <table className={styles.valuation}>
-      <caption>
-        {exerciseStyles[request.excerciseStyle]} {request.optionType === 1 ? 'call' : 'put'},
-        {' '}underlying {request.underlying}, strike {request.strike},
-        {' '}volatility {percent(request.volatility)}, rate {percent(request.riskFreeRate)},
-        {' '}dividend {percent(request.dividendYield)}, {request.settlementDate} to {request.maturityDate}
-      </caption>
+    <div className={styles.methodsBox}><table className={styles.methods}>
+      <caption>{rows.length === 1 ? 'By the closed formula' : 'By finite differences and by seven binomial trees'}</caption>
       <thead>
         <tr>
           <th scope="col">Method</th>
-          {quantities.map(q => <th scope="col" key={q}>{q}</th>)}
+          {quantities.map(([quantity, name]) => <th scope="col" key={quantity}>{name}</th>)}
         </tr>
       </thead>
       <tbody>
-        {Object.keys(answer.NPV ?? {}).sort().map(method => (
+        {rows.map(method => (
           <tr key={method}>
-            <th scope="row">{method}</th>
-            {quantities.map(q => <td key={q}>{answer[q]?.[method]?.toFixed(q === 'NPV' ? 6 : 4)}</td>)}
+            <th scope="row">{methods[method]}</th>
+            {quantities.map(([quantity]) => <td key={quantity}>{show(answer[quantity][method], places[quantity])}</td>)}
           </tr>
         ))}
       </tbody>
-    </table>
+    </table></div>
   );
 }

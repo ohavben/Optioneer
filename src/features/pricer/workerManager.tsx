@@ -29,8 +29,8 @@ export const newId = () => ++lastId;
 // The compiled module takes the volatility from a field that it calls "optionPrice"
 // (options-pricing-wasm, options.cpp: Volatility impliedVolatility(oP.optionPrice)).
 // It is handed over under that name here, and gets its own name back in the answer.
-// For a Bermudan option the module files the Tian tree under "Heston-semi-analytic"
-// (options.cpp, calcuateBermudanOption): that is put right in the answer, too.
+// For a Bermudan option the module files the Tian tree under "Heston-semi-analytic" (options.cpp,
+// calcuateBermudanOption) and writes "Finite-differences" small: both are put right in the answer, too.
 function toModule({ request: { volatility, ...request }, ...rest }: optionValuation): string {
     return JSON.stringify({ ...rest, request: { ...request, optionPrice: volatility } })
 }
@@ -40,7 +40,9 @@ function fromModule(data: string): optionValuation {
     if (request.excerciseStyle === 2) {
         for (const byMethod of Object.values<{ [method: string]: number }>(response)) {
             byMethod["Binomial-Tian"] = byMethod["Heston-semi-analytic"];
+            byMethod["Finite-Differences"] = byMethod["Finite-differences"];
             delete byMethod["Heston-semi-analytic"];
+            delete byMethod["Finite-differences"];
         }
     }
     return { ...rest, response, request: { ...request, volatility: optionPrice } }
