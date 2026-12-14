@@ -25,13 +25,21 @@ interface Subscription {
 // The compiled module takes the volatility from a field that it calls "optionPrice"
 // (options-pricing-wasm, options.cpp: Volatility impliedVolatility(oP.optionPrice)).
 // It is handed over under that name here, and gets its own name back in the answer.
+// For a Bermudan option the module files the Tian tree under "Heston-semi-analytic"
+// (options.cpp, calcuateBermudanOption): that is put right in the answer, too.
 function toModule({ request: { volatility, ...request }, ...rest }: optionValuation): string {
     return JSON.stringify({ ...rest, request: { ...request, optionPrice: volatility } })
 }
 
 function fromModule(data: string): optionValuation {
-    const { request: { optionPrice, ...request }, ...rest } = JSON.parse(data);
-    return { ...rest, request: { ...request, volatility: optionPrice } }
+    const { request: { optionPrice, ...request }, response, ...rest } = JSON.parse(data);
+    if (request.excerciseStyle === 2) {
+        for (const byMethod of Object.values<{ [method: string]: number }>(response)) {
+            byMethod["Binomial-Tian"] = byMethod["Heston-semi-analytic"];
+            delete byMethod["Heston-semi-analytic"];
+        }
+    }
+    return { ...rest, response, request: { ...request, volatility: optionPrice } }
 }
 
 export default function pricer (url:string){

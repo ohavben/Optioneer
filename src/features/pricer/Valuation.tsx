@@ -27,7 +27,7 @@ export function Valuation({ request, response }: optionValuation) {
         </tr>
       </thead>
       <tbody>
-        {Object.keys(answer.NPV ?? {}).map(method => (
+        {Object.keys(answer.NPV ?? {}).sort().map(method => (
           <tr key={method}>
             <th scope="row">{method}</th>
             {quantities.map(q => <td key={q}>{answer[q]?.[method]?.toFixed(q === 'NPV' ? 6 : 4)}</td>)}
