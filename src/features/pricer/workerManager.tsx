@@ -1,6 +1,6 @@
 export interface optionValuation {
     "request": {
-      "excerciseStyle": 0 | 1 | 2,
+      "excerciseStyle": 0 | 1 | 2,    // European, American, Bermudan; spelt as the compiled module reads it
       "id":number,
       "todaysDate":string,
       "settlementDate": string,
@@ -48,23 +48,23 @@ export default function pricer (url:string){
 
     let subs = new Map(), pricer = new Worker(`${url}`, { type: 'module' });
 
-    pricer.onmessage = workerListerner;
+    pricer.onmessage = workerListener;
 
     pricer.onerror = (e => console.log("ERROR in worker: ", e))
 
-    function workerListerner(event: { data: string }){
+    function workerListener(event: { data: string }){
         
         let { data } =  event;
-        let calaculationResponse:optionValuation = fromModule(data);
-        let key = calaculationResponse.request.id;
+        let calculationResponse:optionValuation = fromModule(data);
+        let key = calculationResponse.request.id;
         console.log('response id: ', key)
         let response = subs.get(key)
 
         if (!response) {
-            console.log(`no subsciption found for key ${key}`)
+            console.log(`no subscription found for key ${key}`)
             return
         }
-        response.resolve(calaculationResponse)
+        response.resolve(calculationResponse)
         subs.delete(key)
         return 
     }
@@ -88,7 +88,7 @@ export default function pricer (url:string){
                 reject: reject,
             }, data )
 
-            :reject('no id recieved');
+            :reject('no id received');
         });
     }
 
