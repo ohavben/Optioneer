@@ -2,7 +2,7 @@
 
 Optioneer prices options in the browser. The numbers come from [QuantLib](https://www.quantlib.org/), the C++ library for quantitative finance, which I compiled to WebAssembly with [Emscripten](https://emscripten.org/). The page is React, TypeScript and Redux Toolkit.
 
-Live (after publication): https://ohavben.github.io/Optioneer/
+Live: https://ohavben.github.io/Optioneer/
 
 ![The page with the example it opens with: the form, the price of an American put with its Greeks, the same price by eight methods, and the chart of its value](docs/optioneer.png)
 
