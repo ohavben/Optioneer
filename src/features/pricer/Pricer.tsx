@@ -1,107 +1,41 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 
-import { useAppSelector, useAppDispatch } from '../../app/hooks';
-import { addValuationAsync, selectMessage, selectOption } from './pricerSlice';
-import { Valuation } from './Valuation';
+import { useAppDispatch } from '../../app/hooks';
+import { OptionForm } from './OptionForm';
+import { price } from './pricerSlice';
+import { Result } from './Result';
+import { check, example } from './validation';
 import styles from './Pricer.module.css';
 
 export function Pricer() {
-  const option = useAppSelector(selectOption);
-  const message = useAppSelector(selectMessage);
-  const dispatch = useAppDispatch();
-/*  
-onClick={() => dispatch(addValuationAsync({
-            "request": {
-                "excerciseStyle": 2,
-                "id":performance.now(),
-                "todaysDate":"1998-05-15",
-                "settlementDate": "1998-05-17",
-                "maturityDate": "1999-05-17",
-                "optionType":1,
-                "underlying": 36,
-                "strike": 40,
-                "dividendYield": 0,
-                "riskFreeRate": 0.06,
-                "volatility": 0.20
-            },
-            "response":{},
-            "errors":{}
-        }))}
-*/
+  const dispatch = useAppDispatch(), result = useRef<HTMLDivElement>(null);
+  const [form, setForm] = useState(example), [errors, setErrors] = useState(check(example).errors);
+  const [priced, setPriced] = useState(example);          // the inputs of the last request
+
+  // The page opens with the example priced.
+  useEffect(() => { dispatch(price(check(example).request!)) }, [dispatch]);
+
+  function submit() {
+    const { errors, request } = check(form);
+    setErrors(errors);
+    if (!request) return false;
+    setPriced(form);
+    dispatch(price(request));
+    // on a phone the result is below the form
+    if (result.current!.getBoundingClientRect().top > window.innerHeight * 0.7) result.current!.scrollIntoView();
+    return true;
+  }
+
   return (
-    <div>
-      <div className={styles.row}>
-        <button
-          className={styles.button}
-          onClick={() => dispatch(addValuationAsync({
-            "request": {
-                "excerciseStyle": 0,
-                "id":performance.now(),
-                "todaysDate":"1998-05-15",
-                "settlementDate": "1998-05-17",
-                "maturityDate": "1999-05-17",
-                "optionType":-1,
-                "underlying": 36,
-                "strike": 40,
-                "dividendYield": 0,
-                "riskFreeRate": 0.06,
-                "volatility": 0.20
-            },
-            "response":{},
-            "errors":{}
-        })).then(d => console.log(d.payload))}
-        >
-          Evaluate European
-        </button>
-        <button
-          className={styles.asyncButton}
-          onClick={() => dispatch(addValuationAsync({
-            "request": {
-                "excerciseStyle": 1,
-                "id":performance.now(),
-                "todaysDate":"1998-05-15",
-                "settlementDate": "1998-05-17",
-                "maturityDate": "1999-05-17",
-                "optionType":-1,
-                "underlying": 36,
-                "strike": 40,
-                "dividendYield": 0,
-                "riskFreeRate": 0.06,
-                "volatility": 0.20
-            },
-            "response":{},
-            "errors":{}
-        })).then(d => console.log(d))}
-        >
-          Evaluate American
-        </button>
-        <button
-          className={styles.button}
-          onClick={() => dispatch(addValuationAsync({
-            "request": {
-                "excerciseStyle": 2,
-                "id":performance.now(),
-                "todaysDate":"1998-05-15",
-                "settlementDate": "1998-05-17",
-                "maturityDate": "1999-05-17",
-                "optionType":-1,
-                "underlying": 36,
-                "strike": 40,
-                "dividendYield": 0,
-                "riskFreeRate": 0.06,
-                "volatility": 0.20
-            },
-            "response":{},
-            "errors":{}
-        })).then(d => console.log(d))}
-        >
-          Evaluate Bermudan
-        </button>
-      </div>
-      {message && <p role="alert">{message}</p>}
-      {Object.values(option.valuations)
-        .sort((a, b) => b.request.id - a.request.id)
-        .map(valuation => <Valuation key={valuation.request.id} {...valuation} />)}
+    <div className={styles.columns}>
+      <OptionForm form={form} errors={errors} changed={JSON.stringify(form) !== JSON.stringify(priced)} onSubmit={submit}
+        onChange={next => {
+          setForm(next);
+          // a sentence goes away as soon as its field is right; a new one comes only with the button
+          const now = check(next).errors;
+          setErrors(before => Object.fromEntries(Object.entries(now).filter(([field]) => field in before)));
+        }} />
+      <div ref={result} className={styles.result}><Result /></div>
     </div>
   );
 }
