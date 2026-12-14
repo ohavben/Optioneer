@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+import React from 'react';
 
 import { useAppSelector, useAppDispatch } from '../../app/hooks';
 import { addValuationAsync, selectOption } from './pricerSlice';
+import { Valuation } from './Valuation';
 import styles from './Pricer.module.css';
 
 export function Pricer() {
@@ -96,6 +97,9 @@ onClick={() => dispatch(addValuationAsync({
           Evaluate Option
         </button>
       </div>
+      {Object.values(option.valuations)
+        .sort((a, b) => b.request.id - a.request.id)
+        .map(valuation => <Valuation key={valuation.request.id} {...valuation} />)}
     </div>
   );
 }

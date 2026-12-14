@@ -77,3 +77,40 @@
   opacity: 1;
   transition: 0s;
 }
+
+.valuation {
+  margin: 0 auto 24px;
+  border-collapse: collapse;
+  font-size: 16px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.valuation caption {
+  padding: 4px 8px;
+}
+
+.valuation th,
+.valuation td {
+  padding: 2px 8px;
+  font-weight: normal;
+}
+
+.valuation thead th {
+  border-bottom: 1px solid rgb(112, 76, 182);
+}
+
+.valuation th:first-child {
+  text-align: left;
+}
+
+@media (max-width: 500px) {
+  .valuation {
+    font-size: 13px;
+  }
+
+  .valuation th,
+  .valuation td {
+    padding: 2px 4px;
+  }
+}
