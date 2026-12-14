@@ -1,0 +1,5 @@
+# What GitHub should not count as my code
+src/quantlib/json.hpp linguist-vendored
+config/** linguist-vendored
+scripts/** linguist-vendored
+public/optioneer.js linguist-generated
