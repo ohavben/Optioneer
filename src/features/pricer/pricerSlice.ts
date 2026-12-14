@@ -9,6 +9,7 @@ export interface optionState {
     }
   },
   status: 'idle' | 'loading' | 'failed',
+  message: string,          // why the last request failed
 }
 
 const pricer = workerManager('worker.js')
@@ -17,7 +18,8 @@ const initialState: optionState = {
   value: {
     "valuations":{},
   },
-  status: 'idle'
+  status: 'idle',
+  message: '',
 }
 
 export const addValuationAsync = createAsyncThunk(
@@ -35,15 +37,19 @@ export const optionSlice = createSlice({
 
   extraReducers: (builder) => {
     builder
-      .addCase(addValuationAsync.pending, (state) => { state.status = 'loading' })
+      .addCase(addValuationAsync.pending, (state) => { state.status = 'loading'; state.message = '' })
       .addCase(addValuationAsync.fulfilled, (state, action) => {
         state.status = 'idle';
         state["value"]["valuations"][`${action.payload.request.id as number}`] = action.payload
       })
-      .addCase(addValuationAsync.rejected, (state) => { state.status = 'failed' })
+      .addCase(addValuationAsync.rejected, (state, action) => {
+        state.status = 'failed';
+        state.message = action.error.message ?? '';
+      })
   },
 });
 
 export const selectOption = (state: RootState) => state.option.value;
+export const selectMessage = (state: RootState) => state.option.message;
 
 export default optionSlice.reducer;

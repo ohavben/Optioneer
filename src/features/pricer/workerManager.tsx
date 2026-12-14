@@ -13,14 +13,18 @@ export interface optionValuation {
       "volatility": number
     },
     "response":{},
-    "errors":{}
+    "errors":{ message?: string }
   }
 
 interface Subscription {
     id:number;
     resolve: (value: optionValuation | PromiseLike<optionValuation>) => void;
     reject:  (reason?: any) => void;
+    timer?:  ReturnType<typeof setTimeout>;
 }
+
+let lastId = 0;
+export const newId = () => ++lastId;
 
 // The compiled module takes the volatility from a field that it calls "optionPrice"
 // (options-pricing-wasm, options.cpp: Volatility impliedVolatility(oP.optionPrice)).
@@ -42,54 +46,42 @@ function fromModule(data: string): optionValuation {
     return { ...rest, response, request: { ...request, volatility: optionPrice } }
 }
 
-export default function pricer (url:string){
+// Starts the worker and gives each request a Promise, which is found again by the id of the request when the
+// answer comes back. A Promise is always settled: by the answer, by an error in it, or after `patience` milliseconds.
+export default function pricer (url:string, patience = 20000){
 
-    console.log('Slice worker')
-
-    let subs = new Map(), pricer = new Worker(`${url}`, { type: 'module' });
+    let subs = new Map<number, Subscription>(), pricer = new Worker(`${url}`, { type: 'module' }), stopped = '';
 
     pricer.onmessage = workerListener;
 
-    pricer.onerror = (e => console.log("ERROR in worker: ", e))
+    pricer.onerror = () => {
+        stopped = 'The pricing worker could not run in this browser. Reload the page, or try a newer browser.';
+        subs.forEach(sub => settle(sub, () => sub.reject(new Error(stopped))))
+    }
+
+    function settle(sub:Subscription, how:() => void){
+        clearTimeout(sub.timer)
+        subs.delete(sub.id)
+        how()
+    }
 
     function workerListener(event: { data: string }){
-        
-        let { data } =  event;
-        let calculationResponse:optionValuation = fromModule(data);
-        let key = calculationResponse.request.id;
-        console.log('response id: ', key)
-        let response = subs.get(key)
-
-        if (!response) {
-            console.log(`no subscription found for key ${key}`)
-            return
-        }
-        response.resolve(calculationResponse)
-        subs.delete(key)
-        return 
+        const calculationResponse:optionValuation = fromModule(event.data);
+        const sub = subs.get(calculationResponse.request.id), { message } = calculationResponse.errors
+        if (!sub) return                        // too late: this request has been given up
+        settle(sub, () => message ? sub.reject(new Error(message)) : sub.resolve(calculationResponse))
     }
 
     function publish(sub:Subscription, data:optionValuation){
-        if (data.request.id){
-            subs.set(data.request.id, sub)
-            return pricer.postMessage(toModule(data))
-        } else {
-            return sub.reject('no id sent')
-        } 
+        if (stopped) return sub.reject(new Error(stopped))
+        sub.timer = setTimeout(() => settle(sub, () => sub.reject(new Error(
+            `No answer from the pricing module after ${patience / 1000} seconds. Reload the page and try again.`))), patience)
+        subs.set(sub.id, sub)
+        pricer.postMessage(toModule(data))
     }
 
     function subscribe (data: optionValuation):Promise<optionValuation> {
-        console.log('request id: ', data.request.id)
-        return new Promise((resolve, reject) => {
-            return (data.request.id)
-            ?publish({
-                id: data.request.id,
-                resolve: resolve,
-                reject: reject,
-            }, data )
-
-            :reject('no id received');
-        });
+        return new Promise((resolve, reject) => publish({ id: data.request.id, resolve, reject }, data));
     }
 
     return { analyze: async (data:optionValuation) => await subscribe(data) }

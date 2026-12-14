@@ -1,12 +1,13 @@
 import React from 'react';
 
 import { useAppSelector, useAppDispatch } from '../../app/hooks';
-import { addValuationAsync, selectOption } from './pricerSlice';
+import { addValuationAsync, selectMessage, selectOption } from './pricerSlice';
 import { Valuation } from './Valuation';
 import styles from './Pricer.module.css';
 
 export function Pricer() {
   const option = useAppSelector(selectOption);
+  const message = useAppSelector(selectMessage);
   const dispatch = useAppDispatch();
 /*  
 onClick={() => dispatch(addValuationAsync({
@@ -97,6 +98,7 @@ onClick={() => dispatch(addValuationAsync({
           Evaluate Bermudan
         </button>
       </div>
+      {message && <p role="alert">{message}</p>}
       {Object.values(option.valuations)
         .sort((a, b) => b.request.id - a.request.id)
         .map(valuation => <Valuation key={valuation.request.id} {...valuation} />)}
