@@ -10,7 +10,7 @@ export interface optionValuation {
       "strike": number,
       "dividendYield": number,
       "riskFreeRate": number,
-      "optionPrice": number
+      "volatility": number
     },
     "response":{},
     "errors":{}
@@ -20,6 +20,18 @@ interface Subscription {
     id:number;
     resolve: (value: optionValuation | PromiseLike<optionValuation>) => void;
     reject:  (reason?: any) => void;
+}
+
+// The compiled module takes the volatility from a field that it calls "optionPrice"
+// (options-pricing-wasm, options.cpp: Volatility impliedVolatility(oP.optionPrice)).
+// It is handed over under that name here, and gets its own name back in the answer.
+function toModule({ request: { volatility, ...request }, ...rest }: optionValuation): string {
+    return JSON.stringify({ ...rest, request: { ...request, optionPrice: volatility } })
+}
+
+function fromModule(data: string): optionValuation {
+    const { request: { optionPrice, ...request }, ...rest } = JSON.parse(data);
+    return { ...rest, request: { ...request, volatility: optionPrice } }
 }
 
 export default function pricer (url:string){
@@ -35,7 +47,7 @@ export default function pricer (url:string){
     function workerListerner(event: { data: string }){
         
         let { data } =  event;
-        let calaculationResponse:optionValuation = JSON.parse(data);
+        let calaculationResponse:optionValuation = fromModule(data);
         let key = calaculationResponse.request.id;
         console.log('response id: ', key)
         let response = subs.get(key)
@@ -52,7 +64,7 @@ export default function pricer (url:string){
     function publish(sub:Subscription, data:optionValuation){
         if (data.request.id){
             subs.set(data.request.id, sub)
-            return pricer.postMessage(JSON.stringify(data))
+            return pricer.postMessage(toModule(data))
         } else {
             return sub.reject('no id sent')
         } 

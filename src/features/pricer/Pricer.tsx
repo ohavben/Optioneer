@@ -20,7 +20,7 @@ onClick={() => dispatch(addValuationAsync({
                 "strike": 40,
                 "dividendYield": 0,
                 "riskFreeRate": 0.06,
-                "optionPrice": 2.20
+                "volatility": 0.20
             },
             "response":{},
             "errors":{}
@@ -43,7 +43,7 @@ onClick={() => dispatch(addValuationAsync({
                 "strike": 40,
                 "dividendYield": 0,
                 "riskFreeRate": 0.06,
-                "optionPrice": 2.20
+                "volatility": 0.20
             },
             "response":{},
             "errors":{}
@@ -65,7 +65,7 @@ onClick={() => dispatch(addValuationAsync({
                 "strike": 40,
                 "dividendYield": 0,
                 "riskFreeRate": 0.06,
-                "optionPrice": 2.20
+                "volatility": 0.20
             },
             "response":{},
             "errors":{}
@@ -87,7 +87,7 @@ onClick={() => dispatch(addValuationAsync({
                 "strike": 40,
                 "dividendYield": 0,
                 "riskFreeRate": 0.06,
-                "optionPrice": 2.20
+                "volatility": 0.20
             },
             "response":{},
             "errors":{}
