@@ -4,6 +4,7 @@ import { decimals, mainNumber, show } from './answer';
 import { selectOption, selectValuation } from './pricerSlice';
 import { bermudanDates } from './validation';
 import { Valuation } from './Valuation';
+import { ValueChart } from './ValueChart';
 import styles from './Result.module.css';
 
 const exerciseStyles = ['European', 'American', 'Bermudan'];
@@ -15,7 +16,7 @@ const advice: { [reason: string]: string } = {
 };
 
 export function Result() {
-  const { status, message } = useAppSelector(selectOption);
+  const { status, message, curve, curveMessage } = useAppSelector(selectOption);
   const valuation = useAppSelector(selectValuation);
 
   if (status === 'failed') return (
@@ -47,6 +48,7 @@ export function Result() {
         </p>
       </div>
       <Valuation {...valuation} />
+      <ValueChart points={curve} request={request} message={curveMessage} />
     </section>
   );
 }
